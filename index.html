@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 Missão Carreira - Jogo Interativo</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+  body { min-height: 100vh; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%); display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .container { background: rgba(255,255,255,.97); border-radius: 24px; max-width: 720px; width: 100%; padding: 40px 35px; box-shadow: 0 25px 60px rgba(0,0,0,.4); position: relative; overflow: hidden; }
+  .container::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6,#3b82f6); }
+  .screen { display: none; animation: fadeIn .5s ease; } .screen.active { display: block; }
+  @keyframes fadeIn { from {opacity:0;transform:translateY(15px)} to {opacity:1;transform:translateY(0)} }
+  h1 { font-size:2rem; background:linear-gradient(90deg,#1e3c72,#7e22ce); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; text-align:center; margin-bottom:8px; }
+  .subtitle { text-align:center; color:#64748b; font-size:.95rem; margin-bottom:25px; font-weight:500; }
+  .mission-box { background:linear-gradient(135deg,#fef3c7,#fce7f3); border-left:5px solid #ec4899; padding:20px; border-radius:12px; margin-bottom:25px; line-height:1.7; color:#334155; }
+  .mission-box h3 { color:#7e22ce; margin-bottom:10px; font-size:1.1rem; }
+  .mission-box ul { margin-left:20px; margin-top:8px; } .mission-box li { margin-bottom:6px; }
+  button { width:100%; padding:15px; border:0; border-radius:12px; font-size:1.05rem; font-weight:700; cursor:pointer; transition:all .25s ease; color:white; }
+  .btn-primary { background:linear-gradient(135deg,#7e22ce,#3b82f6); box-shadow:0 8px 20px rgba(126,34,206,.35); }
+  .btn-primary:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgba(126,34,206,.5); }
+  .btn-secondary { background:linear-gradient(135deg,#f59e0b,#ec4899); box-shadow:0 8px 20px rgba(236,72,153,.3); margin-top:15px; }
+  .btn-secondary:hover { transform:translateY(-3px); }
+  .progress-bar { height:10px; background:#e2e8f0; border-radius:10px; overflow:hidden; margin-bottom:20px; }
+  .progress-fill { height:100%; background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899); width:0%; transition:width .4s ease; border-radius:10px; }
+  .info-row { display:flex; justify-content:space-between; font-size:.85rem; color:#64748b; margin-bottom:12px; font-weight:600; }
+  .question-box { background:#f8fafc; border-radius:14px; padding:22px; margin-bottom:20px; border:2px solid #e2e8f0; }
+  .question-text { font-size:1.1rem; font-weight:700; color:#1e293b; margin-bottom:8px; line-height:1.5; }
+  .question-tag { display:inline-block; background:#dbeafe; color:#1e40af; padding:4px 12px; border-radius:20px; font-size:.75rem; font-weight:700; margin-bottom:12px; text-transform:uppercase; letter-spacing:.5px; }
+  .options { display:flex; flex-direction:column; gap:10px; }
+  .option { padding:14px 18px; background:white; border:2px solid #e2e8f0; border-radius:10px; cursor:pointer; transition:all .2s; font-size:.95rem; color:#334155; font-weight:500; text-align:left; }
+  .option:hover:not(.disabled) { border-color:#8b5cf6; background:#f5f3ff; transform:translateX(5px); }
+  .option.correct { background:#dcfce7; border-color:#22c55e; color:#166534; font-weight:700; }
+  .option.wrong { background:#fee2e2; border-color:#ef4444; color:#991b1b; }
+  .option.disabled { cursor:not-allowed; opacity:.7; }
+  .feedback { margin-top:15px; padding:14px; border-radius:10px; font-size:.9rem; font-weight:600; display:none; line-height:1.5; }
+  .feedback.show { display:block; animation:fadeIn .3s ease; } .feedback.ok { background:#dcfce7; color:#166534; border-left:4px solid #22c55e; } .feedback.no { background:#fee2e2; color:#991b1b; border-left:4px solid #ef4444; }
+  .draw-box { background:linear-gradient(135deg,#ede9fe,#fce7f3); border-radius:16px; padding:30px 20px; text-align:center; margin-bottom:20px; border:2px dashed #8b5cf6; }
+  .draw-box h3 { color:#6b21a8; margin-bottom:15px; font-size:1.15rem; }
+  .drawn-name { font-size:2rem; font-weight:800; background:linear-gradient(90deg,#ec4899,#8b5cf6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; min-height:60px; display:flex; align-items:center; justify-content:center; animation:pop .5s ease; }
+  @keyframes pop { 0% {transform:scale(.5);opacity:0} 70% {transform:scale(1.1)} 100% {transform:scale(1);opacity:1} }
+  .affirmation { background:linear-gradient(135deg,#fef9c3,#fed7aa); border-radius:14px; padding:20px; margin-bottom:20px; border-left:5px solid #f59e0b; font-style:italic; color:#78350f; line-height:1.6; font-size:.95rem; }
+  .affirmation::before { content:'💡 '; font-style:normal; font-size:1.2rem; }
+  .result-card { text-align:center; padding:30px 20px; } .result-emoji { font-size:4rem; margin-bottom:15px; }
+  .result-title { font-size:1.6rem; color:#1e293b; margin-bottom:10px; font-weight:800; }
+  .result-score { font-size:1.1rem; color:#64748b; margin-bottom:20px; }
+  .result-career { background:linear-gradient(135deg,#dbeafe,#ede9fe); padding:20px; border-radius:14px; margin-bottom:20px; }
+  .result-career .label { font-size:.85rem; color:#64748b; text-transform:uppercase; letter-spacing:1px; margin-bottom:6px; }
+  .result-career .career-name { font-size:1.4rem; font-weight:800; color:#6b21a8; }
+  .badge { display:inline-block; padding:6px 16px; border-radius:20px; font-size:.8rem; font-weight:700; margin-top:10px; }
+  .badge.gold { background:linear-gradient(135deg,#fbbf24,#f59e0b); color:white; } .badge.silver { background:linear-gradient(135deg,#94a3b8,#64748b); color:white; } .badge.bronze { background:linear-gradient(135deg,#d97706,#92400e); color:white; }
+  @media (max-width:500px) { .container {padding:25px 20px} h1 {font-size:1.5rem} .drawn-name {font-size:1.5rem} }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="screen active" id="screen-start">
+    <h1>🎯 Missão Carreira</h1><p class="subtitle">Descubra seu futuro profissional!</p>
+    <div class="mission-box"><h3>🚀 Sua Missão</h3>
+      Você foi selecionado para uma jornada interativa pelo mundo das carreiras. Responda às perguntas, receba sorteios e reflexões inspiradoras, e descubra qual carreira combina mais com você!
+      <ul><li>📝 Responda 5 perguntas sobre o mundo profissional</li><li>🎲 Participe de sorteios de nomes e carreiras</li><li>💡 Receba afirmações motivacionais aleatórias</li><li>🏆 Descubra o resultado da sua missão</li></ul>
+    </div>
+    <button class="btn-primary" onclick="startGame()">▶ Iniciar Missão</button>
+  </div>
+  <div class="screen" id="screen-game">
+    <div class="info-row"><span id="question-counter">Pergunta 1 de 5</span><span id="score-display">Acertos: 0</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="question-box"><span class="question-tag" id="question-category">Carreira</span><p class="question-text" id="question-text"></p><div class="options" id="options"></div><div class="feedback" id="feedback"></div></div>
+    <button class="btn-primary" id="btn-next" style="display:none;" onclick="nextQuestion()">Próxima ➡</button>
+  </div>
+  <div class="screen" id="screen-draw">
+    <h1>🎲 Sorteio Especial</h1><p class="subtitle">Momento da sorte na sua missão!</p>
+    <div class="draw-box"><h3>Profissão sorteada para inspirar você:</h3><div class="drawn-name" id="drawn-name">?</div></div>
+    <div class="affirmation" id="affirmation-text"></div>
+    <button class="btn-primary" onclick="continueAfterDraw()">Continuar ➡</button>
+  </div>
+  <div class="screen" id="screen-result">
+    <div class="result-card"><div class="result-emoji" id="result-emoji">🏆</div><h2 class="result-title" id="result-title">Missão Cumprida!</h2><p class="result-score" id="result-score"></p>
+      <div class="result-career"><div class="label">Carreira sorteada para você</div><div class="career-name" id="final-career">?</div><div id="final-badge"></div></div>
+      <div class="affirmation" id="final-affirmation"></div><button class="btn-primary" onclick="restartGame()">🔄 Jogar Novamente</button>
+    </div>
+  </div>
+</div>
+<script>
+const questions = [
+{category:"Carreiras",question:"Qual dessas profissões atua diretamente com o cuidado da saúde das pessoas?",options:["Engenheiro Civil","Médico","Designer Gráfico","Advogado"],correct:1},
+{category:"Mundo do Trabalho",question:"O que significa 'soft skills' no ambiente profissional?",options:["Habilidades técnicas de programação","Habilidades comportamentais e interpessoais","Certificações acadêmicas","Ferramentas de software"],correct:1},
+{category:"Carreiras",question:"Qual profissional é responsável por projetar e construir pontes e edifícios?",options:["Arquiteto","Engenheiro Civil","Topógrafo","Pedreiro"],correct:1},
+{category:"Mercado",question:"Qual área está crescendo muito com o avanço da tecnologia?",options:["Datilografia","Ciência de Dados e IA","Operação de mimeógrafo","Telefonia fixa"],correct:1},
+{category:"Carreiras",question:"Qual dessas carreiras trabalha com a criação de soluções visuais e comunicação?",options:["Contador","Designer Gráfico","Enfermeiro","Motorista"],correct:1}
+];
+const careers = ["Engenheiro(a) de Software","Médico(a) Veterinário(a)","Designer de Produto","Cientista de Dados","Arquiteto(a) Urbanista","Psicólogo(a) Organizacional","Professor(a) de Tecnologia","Empreendedor(a) Digital","Analista de Marketing","Biólogo(a) Marinho(a)","Auditor(a) de Tecnologia","Gestor(a) de Projetos"];
+const names = ["Ana Clara","Lucas","Beatriz","Pedro Henrique","Mariana","Gabriel","Júlia","Rafael","Camila","Thiago","Isabela","Gustavo"];
+const affirmations = ["O sucesso é a soma de pequenos esforços repetidos dia após dia. Continue!","Sua carreira é uma maratona, não um sprint. Respeite seu tempo.","Grandes oportunidades surgem para quem está preparado. Estude sempre!","Não existe idade para recomeçar. Toda trajetória é válida.","O fracasso é apenas a oportunidade de começar de novo com mais inteligência.","Acredite no seu potencial: o mundo precisa do seu talento único.","Networking não é sobre contatos, é sobre construir relações verdadeiras.","A paixão pelo que faz transforma trabalho em propósito de vida.","Seja curioso: a curiosidade é o motor do aprendizado constante.","O melhor investimento que você pode fazer é em você mesmo."];
+let currentQuestion=0, score=0, answered=false, lastCareer="";
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function startGame(){currentQuestion=0;score=0;showScreen('screen-game');loadQuestion();}
+function loadQuestion(){
+ answered=false;const q=questions[currentQuestion];
+ document.getElementById('question-counter').textContent=`Pergunta ${currentQuestion+1} de ${questions.length}`;
+ document.getElementById('score-display').textContent=`Acertos: ${score}`;
+ document.getElementById('progress').style.width=`${(currentQuestion/questions.length)*100}%`;
+ document.getElementById('question-category').textContent=q.category;document.getElementById('question-text').textContent=q.question;
+ const optionsDiv=document.getElementById('options');optionsDiv.innerHTML='';
+ q.options.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='option';btn.textContent=opt;btn.onclick=()=>selectAnswer(i,btn);optionsDiv.appendChild(btn);});
+ const fb=document.getElementById('feedback');fb.className='feedback';fb.textContent='';document.getElementById('btn-next').style.display='none';
+}
+function selectAnswer(index,btn){
+ if(answered)return;answered=true;const q=questions[currentQuestion];const options=document.querySelectorAll('.option');const fb=document.getElementById('feedback');
+ options.forEach((o,i)=>{o.classList.add('disabled');if(i===q.correct)o.classList.add('correct');});
+ if(index===q.correct){score++;fb.className='feedback show ok';fb.textContent='✅ Muito bem! Você acertou!';}
+ else{btn.classList.add('wrong');fb.className='feedback show no';fb.textContent=`❌ Quase! A resposta correta é: "${q.options[q.correct]}"`;}
+ document.getElementById('score-display').textContent=`Acertos: ${score}`;document.getElementById('btn-next').style.display='block';document.getElementById('progress').style.width=`${((currentQuestion+1)/questions.length)*100}%`;
+}
+function nextQuestion(){currentQuestion++;if(currentQuestion<questions.length)loadQuestion();else showDrawScreen();}
+function showDrawScreen(){
+ showScreen('screen-draw');const drawnEl=document.getElementById('drawn-name');drawnEl.textContent='...';let count=0;
+ const interval=setInterval(()=>{const randomCareer=careers[Math.floor(Math.random()*careers.length)];drawnEl.textContent=randomCareer;count++;if(count>12){clearInterval(interval);lastCareer=careers[Math.floor(Math.random()*careers.length)];drawnEl.textContent=lastCareer;const aff=affirmations[Math.floor(Math.random()*affirmations.length)];document.getElementById('affirmation-text').textContent=aff;}},100);
+}
+function continueAfterDraw(){showResultScreen();}
+function showResultScreen(){
+ showScreen('screen-result');const total=questions.length,pct=(score/total)*100;
+ document.getElementById('result-score').textContent=`Você acertou ${score} de ${total} perguntas (${Math.round(pct)}%)`;
+ let emoji,title,badgeClass,badgeText;
+ if(pct>=80){emoji='🏆';title='Missão Cumprida com Excelência!';badgeClass='gold';badgeText='🥇 Nível Ouro';}
+ else if(pct>=50){emoji='⭐';title='Boa Missão Cumprida!';badgeClass='silver';badgeText='🥈 Nível Prata';}
+ else{emoji='💪';title='Missão Concluída — Continue Tentando!';badgeClass='bronze';badgeText='🥉 Nível Bronze';}
+ document.getElementById('result-emoji').textContent=emoji;document.getElementById('result-title').textContent=title;
+ const finalCareer=careers[Math.floor(Math.random()*careers.length)];document.getElementById('final-career').textContent=finalCareer;
+ document.getElementById('final-badge').innerHTML=`<span class="badge ${badgeClass}">${badgeText}</span>`;
+ const finalAff=affirmations[Math.floor(Math.random()*affirmations.length)];document.getElementById('final-affirmation').textContent=finalAff;
+}
+function restartGame(){currentQuestion=0;score=0;answered=false;lastCareer="";showScreen('screen-start');}
+</script>
+</body>
+</html>
